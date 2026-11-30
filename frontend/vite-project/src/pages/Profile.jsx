@@ -92,7 +92,7 @@ const Profile = () => {
     return (
       <div className="flex min-h-screen bg-slate-50">
         <Sidebar logout={logout} />
-        <div className="flex-1 ml-0 lg:ml-64 flex flex-col justify-center items-center p-6 text-center">
+        <div className="flex-1 ml-0 lg:ml-8 flex flex-col justify-center items-center p-6 text-center">
           <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center animate-spin mb-4">
             <FaArrowRotateRight size={20} />
           </div>
@@ -108,7 +108,7 @@ const Profile = () => {
     return (
       <div className="flex min-h-screen bg-slate-50">
         <Sidebar logout={logout} />
-        <div className="flex-1 ml-0 lg:ml-64 flex flex-col justify-center items-center p-6 text-center">
+        <div className="flex-1 ml-0 lg:ml-8 flex flex-col justify-center items-center p-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-4">
             <FaTriangleExclamation size={24} />
           </div>
@@ -130,7 +130,7 @@ const Profile = () => {
     <div className="flex min-h-screen bg-slate-50/80">
       <Sidebar logout={logout} />
 
-      <main className="flex-1 ml-0 lg:ml-64 pt-20 lg:pt-8 p-4 sm:p-6 lg:p-10 transition-all duration-300 min-w-0">
+      <main className="flex-1 ml-0 lg:ml-8 pt-8 lg:pt-8 p-4 sm:p-6 lg:p-10 transition-all duration-300 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
           {/* Offline/Server warning banner if data is degraded */}
           {error && (

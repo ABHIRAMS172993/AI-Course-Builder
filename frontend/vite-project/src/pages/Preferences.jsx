@@ -119,7 +119,7 @@ const Preferences = () => {
       <Sidebar logout={logout} />
 
       {/* Main Content Area */}
-      <div className="flex-1 ml-0 ml-8 pt-8 lg:pt-8 transition-all duration-300 min-w-0">
+      <div className="flex-1 ml-0 lg:ml-8 pt-8 lg:pt-8 transition-all duration-300 min-w-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
           {/* Header Banner */}
           <PreferenceHeader />

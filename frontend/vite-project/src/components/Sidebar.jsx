@@ -128,9 +128,8 @@ const Sidebar = ({ logout: propLogout }) => {
 
       {/* Sidebar Drawer */}
       <aside
-        className={`fixed lg:static top-0 left-0 z-50 h-screen w-64 bg-white flex flex-col border-r border-slate-200/80 transition-transform duration-300 ease-in-out ${
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed lg:static top-0 left-0 z-50 h-screen w-64 bg-white flex flex-col border-r border-slate-200/80 transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
       >
         {/* Top Header & Navigation */}
         <div className="flex flex-col flex-1 min-h-0">
@@ -150,15 +149,7 @@ const Sidebar = ({ logout: propLogout }) => {
                     AI Course Builder
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">
-                    Portal
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-slate-300" />
-                  <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 leading-none">
-                    <HiSparkles size={9} /> AI Core
-                  </span>
-                </div>
+
               </div>
             </div>
 
@@ -186,10 +177,9 @@ const Sidebar = ({ logout: propLogout }) => {
                       to={item.path}
                       onClick={closeSidebar}
                       className={({ isActive }) =>
-                        `group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-200 ${
-                          isActive
-                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-md shadow-blue-500/20"
-                            : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                        `group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all duration-200 ${isActive
+                          ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-md shadow-blue-500/20"
+                          : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                         }`
                       }
                     >
@@ -197,11 +187,10 @@ const Sidebar = ({ logout: propLogout }) => {
                         <>
                           <div className="flex items-center gap-3">
                             <span
-                              className={`shrink-0 p-1.5 rounded-lg transition-colors ${
-                                isActive
-                                  ? "bg-white/20 text-white"
-                                  : "text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50"
-                              }`}
+                              className={`shrink-0 p-1.5 rounded-lg transition-colors ${isActive
+                                ? "bg-white/20 text-white"
+                                : "text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50"
+                                }`}
                             >
                               <Icon size={14} />
                             </span>
@@ -210,11 +199,10 @@ const Sidebar = ({ logout: propLogout }) => {
 
                           {item.badge && (
                             <span
-                              className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                                isActive
-                                  ? "bg-white/20 text-white"
-                                  : "bg-blue-50 text-blue-700 border border-blue-200/50"
-                              }`}
+                              className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider ${isActive
+                                ? "bg-white/20 text-white"
+                                : "bg-blue-50 text-blue-700 border border-blue-200/50"
+                                }`}
                             >
                               {item.badge}
                             </span>
