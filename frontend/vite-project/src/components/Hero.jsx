@@ -32,7 +32,7 @@ const Hero = () => {
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           {/* Left Content */}
           <div className="w-full lg:w-[55%] text-center lg:text-left">
-           
+
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
               Master Any Skill with{" "}
@@ -127,11 +127,10 @@ const Hero = () => {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setShowcaseTab("3d")}
-                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      showcaseTab === "3d"
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
-                    }`}
+                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${showcaseTab === "3d"
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                      }`}
                   >
                     <FaBrain className="text-xs" />
                     <span>3D Neural Core</span>
@@ -142,20 +141,17 @@ const Hero = () => {
 
                   <button
                     onClick={() => setShowcaseTab("roadmap")}
-                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      showcaseTab === "roadmap"
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
-                    }`}
+                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${showcaseTab === "roadmap"
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                      }`}
                   >
                     <FaListCheck className="text-xs" />
                     <span>Curriculum View</span>
                   </button>
                 </div>
 
-                <span className="text-[11px] font-semibold text-slate-400 pr-2 hidden sm:block">
-                  Interactive ✦
-                </span>
+
               </div>
 
               {/* Tab 1: 3D Interactive AICore3D Scene */}

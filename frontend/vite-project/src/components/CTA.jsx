@@ -19,11 +19,6 @@ const CTA = () => {
               </span>
             </h2>
 
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8">
-              Join students and developers using AI to craft personalized curriculums,
-              master topics, and earn verified credentials.
-            </p>
-
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/register"

@@ -52,10 +52,6 @@ const Footer = () => {
 
           <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-[0.2em] mb-3">
-                <HiSparkles />
-                Your learning journey starts here
-              </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                 Ready to build your future?
@@ -207,7 +203,7 @@ const Footer = () => {
               </li>
             </ul>
 
-            
+
           </div>
         </div>
 
