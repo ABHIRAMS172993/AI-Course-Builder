@@ -449,9 +449,6 @@ const AICore3D = () => {
             <FaBrain className="text-cyan-400" />
             <span>AI Knowledge Matrix</span>
           </span>
-          <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">
-            Three.js 3D
-          </span>
         </div>
 
         {/* Quick Interaction Buttons */}
@@ -548,12 +545,6 @@ const AICore3D = () => {
                   {activeNode.desc}
                 </p>
               </div>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-              <span className="text-[10px] font-mono text-slate-400 bg-slate-900/60 px-2 py-1 rounded-lg border border-slate-700">
-                Drag to 3D Orbit ✦
-              </span>
             </div>
           </div>
         )}
