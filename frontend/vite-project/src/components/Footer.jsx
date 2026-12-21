@@ -7,7 +7,6 @@ import {
   FaArrowUp,
   FaArrowRight,
 } from "react-icons/fa";
-import { HiSparkles } from "react-icons/hi2";
 import { Link } from "react-router-dom";
 
 const Footer = () => {

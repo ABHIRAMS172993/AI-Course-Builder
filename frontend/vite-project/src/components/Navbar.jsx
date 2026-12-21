@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FaBars,
   FaGraduationCap,
   FaTimes,
   FaArrowRight,
-  FaUserCircle,
   FaSignOutAlt,
 } from "react-icons/fa";
 
@@ -13,7 +12,6 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 

@@ -13,7 +13,6 @@ import {
   FaTimes,
   FaAward,
 } from "react-icons/fa";
-import { HiSparkles } from "react-icons/hi2";
 
 const Sidebar = ({ logout: propLogout }) => {
   const [isOpen, setIsOpen] = useState(false);

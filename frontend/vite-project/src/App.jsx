@@ -38,7 +38,14 @@ function App() {
         }
       />
 
-      <Route path="/preferences" element={<Preferences />} />
+      <Route
+        path="/preferences"
+        element={
+          <ProtectedRoute>
+            <Preferences />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="/profile"

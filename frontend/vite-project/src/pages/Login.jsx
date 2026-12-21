@@ -13,18 +13,12 @@ import {
   FaRightToBracket,
 } from "react-icons/fa6";
 
-import { FcGoogle } from "react-icons/fc";
-
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 import { GoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
-
-  console.log("Origin:", window.location.origin);
-  console.log("Client ID:", import.meta.env.VITE_GOOGLE_CLIENT_ID);
-    
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +30,7 @@ const Login = () => {
 
   const [loading, setLoading] = useState(false);
 
-  const API = import.meta.env.VITE_API_URL;
+  const API = import.meta.env.VITE_API_URL || "/api";
 
 
   const handleChange = (e) => {
@@ -45,14 +39,6 @@ const Login = () => {
       [e.target.name]: e.target.value,
     });
   };
-
-
-  const storeGoogleCredential = async (e) => {
-    
-    const response = await axios.post(
-      `${API}/accounts/google-login/`
-    )
-  }
   const handleLogin = async (e) => {
   e.preventDefault();
 
@@ -314,10 +300,12 @@ const Login = () => {
             {/* Login */}
 
             <button
-              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-blue-700 transition"
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <FaRightToBracket />
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
 
           </form>

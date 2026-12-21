@@ -14,7 +14,7 @@ import {
 } from "react-icons/fa";
 
 const Dashboard = () => {
-  const API = import.meta.env.VITE_API_URL;
+  const API = import.meta.env.VITE_API_URL || "/api";
   const navigate = useNavigate();
 
   const [dashboard, setDashboard] = useState({
@@ -28,7 +28,7 @@ const Dashboard = () => {
 
   const [loading, setLoading] = useState(true);
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   useEffect(() => {
     fetchDashboard();

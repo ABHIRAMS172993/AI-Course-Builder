@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
-import Topbar from "../components/roadmap/Topbar";
 import Sidebar from "../components/Sidebar";
 
 const Quiz = () => {
