@@ -214,11 +214,11 @@ const About = () => {
                               }`}
                             />
                             <span className={`text-xs font-bold ${item.titleColor}`}>
-                              {item.step}. {item.title}
+                              <span className="font-mono">{item.step}.</span> {item.title}
                             </span>
                           </div>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.statusColor}`}
+                            className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${item.statusColor}`}
                           >
                             {item.status}
                           </span>

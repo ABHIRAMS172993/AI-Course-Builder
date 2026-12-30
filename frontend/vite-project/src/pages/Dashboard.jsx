@@ -179,7 +179,7 @@ const Dashboard = () => {
           <div className="mt-5 sm:mt-6">
             <div className="flex justify-between items-center text-xs sm:text-sm font-semibold mb-2">
               <span className="text-slate-600">Completion Rate</span>
-              <span className="text-blue-600">{dashboard.progress_percentage}%</span>
+              <span className="text-blue-600 font-mono tabular-nums">{dashboard.progress_percentage}%</span>
             </div>
 
             {/* Gradient Progress Bar */}

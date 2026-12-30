@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {
@@ -12,6 +12,10 @@ import {
   FaCertificate,
   FaArrowRotateRight,
   FaTriangleExclamation,
+  FaShieldHalved,
+  FaArrowRight,
+  FaCircleCheck,
+  FaClockRotateLeft,
 } from "react-icons/fa6";
 import Sidebar from "../components/Sidebar";
 
@@ -27,12 +31,12 @@ const Profile = () => {
   const [loading, setLoading] = useState(!cachedUser);
   const [error, setError] = useState(null);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.clear();
     navigate("/login");
-  };
+  }, [navigate]);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const token = localStorage.getItem("access");
 
     if (!token) {
@@ -63,7 +67,7 @@ const Profile = () => {
         }
         if (!cachedUser) {
           setError(
-            profileRes.reason?.response?.status === 502
+            status === 502
               ? "Backend server is unreachable (502 Bad Gateway). Please make sure the Django server is running."
               : "Failed to load profile. Please check your connection."
           );
@@ -81,13 +85,60 @@ const Profile = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [API, logout, navigate]);
 
   useEffect(() => {
     loadData();
-  }, [API]);
+  }, [loadData]);
 
-  // If loading and no cached user at all
+  const displayName = profile?.first_name
+    ? `${profile.first_name} ${profile.last_name || ""}`.trim()
+    : profile?.username || "Learner";
+
+  const avatarInitial = (profile?.first_name || profile?.username || "U")
+    .charAt(0)
+    .toUpperCase();
+
+  const stats = [
+    {
+      label: "Active Roadmaps",
+      value: profile?.roadmaps ?? 0,
+      icon: FaRoad,
+      color: "text-blue-600",
+      bg: "bg-blue-50 border-blue-100",
+      hover: "hover:border-blue-300",
+      path: "/myroadmaps",
+    },
+    {
+      label: "Completed Tracks",
+      value: profile?.completed_courses ?? 0,
+      icon: FaBook,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50 border-emerald-100",
+      hover: "hover:border-emerald-300",
+      path: "/roadmap",
+    },
+    {
+      label: "Quizzes Passed",
+      value: profile?.quiz_passed ?? 0,
+      icon: FaClipboardCheck,
+      color: "text-amber-600",
+      bg: "bg-amber-50 border-amber-100",
+      hover: "hover:border-amber-300",
+      path: "/quiz/results",
+    },
+    {
+      label: "Certificates",
+      value: profile?.certificates ?? 0,
+      icon: FaCertificate,
+      color: "text-violet-600",
+      bg: "bg-violet-50 border-violet-100",
+      hover: "hover:border-violet-300",
+      path: "/certificates",
+    },
+  ];
+
+  // Loading state when no cached user exists
   if (loading && !profile) {
     return (
       <div className="flex min-h-screen bg-slate-50">
@@ -97,13 +148,15 @@ const Profile = () => {
             <FaArrowRotateRight size={20} />
           </div>
           <h2 className="text-xl font-bold text-slate-800">Loading Profile...</h2>
-          <p className="text-sm text-slate-500 mt-1">Connecting to learning servers</p>
+          <p className="text-sm text-slate-500 mt-1">
+            Connecting to learning servers
+          </p>
         </div>
       </div>
     );
   }
 
-  // If fatal error and no profile data
+  // Fatal error state when no cached user exists
   if (error && !profile) {
     return (
       <div className="flex min-h-screen bg-slate-50">
@@ -112,11 +165,13 @@ const Profile = () => {
           <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-4">
             <FaTriangleExclamation size={24} />
           </div>
-          <h2 className="text-xl font-bold text-slate-800">Unable to Load Profile</h2>
+          <h2 className="text-xl font-bold text-slate-800">
+            Unable to Load Profile
+          </h2>
           <p className="text-sm text-slate-500 max-w-md mt-2">{error}</p>
           <button
             onClick={loadData}
-            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 shadow-sm transition"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 shadow-sm transition cursor-pointer"
           >
             <FaArrowRotateRight size={14} />
             <span>Try Again</span>
@@ -127,12 +182,12 @@ const Profile = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50/80">
+    <div className="flex min-h-screen bg-slate-50 text-slate-800 antialiased">
       <Sidebar logout={logout} />
 
-      <main className="flex-1 ml-0 lg:ml-8 pt-8 lg:pt-8 p-4 sm:p-6 lg:p-10 transition-all duration-300 min-w-0">
+      <main className="flex-1 ml-0 lg:ml-8 pt-20 lg:pt-10 p-4 sm:p-6 lg:p-10 transition-all duration-300 min-w-0">
         <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
-          {/* Offline/Server warning banner if data is degraded */}
+          {/* Degraded / Offline Warning Banner */}
           {error && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-between gap-4 text-xs sm:text-sm">
               <div className="flex items-center gap-2.5">
@@ -141,73 +196,119 @@ const Profile = () => {
               </div>
               <button
                 onClick={loadData}
-                className="font-bold underline hover:text-amber-900 shrink-0"
+                className="font-bold underline hover:text-amber-900 shrink-0 cursor-pointer"
               >
                 Retry
               </button>
             </div>
           )}
 
-          {/* Profile Header Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-3xl sm:text-4xl font-black shrink-0 shadow-lg shadow-blue-500/20">
-                {(profile?.first_name || profile?.username || "U")
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                      {profile?.first_name
-                        ? `${profile.first_name} ${profile.last_name || ""}`.trim()
-                        : profile?.username || "Student"}
-                    </h1>
-                    <p className="text-xs sm:text-sm text-blue-600 font-semibold mt-0.5">
-                      @{profile?.username || "username"}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={loadData}
-                    disabled={loading}
-                    className="self-center sm:self-start inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
-                  >
-                    <FaArrowRotateRight
-                      size={11}
-                      className={loading ? "animate-spin text-blue-600" : ""}
-                    />
-                    <span>{loading ? "Refreshing..." : "Refresh"}</span>
-                  </button>
+          {/* Clean Profile Identity Card */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left min-w-0">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white text-3xl font-bold shadow-md shadow-blue-600/20 shrink-0">
+                  {avatarInitial}
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-500 mt-2 truncate">
-                  {profile?.email || "No email registered"}
-                </p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight break-words">
+                      {displayName}
+                    </h2>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Active Learner
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 mt-1.5 text-xs sm:text-sm text-slate-500">
+                    <span className="font-mono text-blue-600 font-semibold">
+                      @{profile?.username || "username"}
+                    </span>
+                    <span className="hidden sm:inline text-slate-300">•</span>
+                    <span className="break-all">
+                      {profile?.email || "No email registered"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center md:justify-end gap-2.5 shrink-0">
+                <button
+                  onClick={() => navigate("/myroadmaps")}
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition cursor-pointer"
+                >
+                  My Roadmaps
+                </button>
+                <button
+                  onClick={() => navigate("/certificates")}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-sm shadow-blue-600/20 transition cursor-pointer"
+                >
+                  <FaCertificate size={12} />
+                  <span>Certificates</span>
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Stats & Account Information Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Account Information Card */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-5">
-              <h3 className="text-base font-extrabold text-slate-900 tracking-tight pb-3 border-b border-slate-100">
-                Account Information
-              </h3>
+          {/* 4-Column Learning Metrics Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <button
+                  key={stat.label}
+                  type="button"
+                  onClick={() => navigate(stat.path)}
+                  className={`group bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${stat.hover}`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center ${stat.bg} ${stat.color} group-hover:scale-105 transition-transform`}
+                    >
+                      <Icon size={17} />
+                    </div>
+                    <FaArrowRight
+                      size={11}
+                      className="text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5 transition-all"
+                    />
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900">
+                    {stat.value}
+                  </h3>
+                  <p className="text-xs font-semibold text-slate-500 mt-1">
+                    {stat.label}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
 
-              <div className="space-y-4 text-xs sm:text-sm">
+          {/* Bottom Grid: Account Identity & Recent Learning Activity */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Account Information Card */}
+            <div className="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                <h2 className="text-base font-bold text-slate-900">
+                  Account Identity
+                </h2>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full">
+                  <FaShieldHalved size={10} />
+                  Verified
+                </span>
+              </div>
+
+              <div className="space-y-4">
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <FaCircleUser size={16} />
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Full Name
                     </p>
-                    <p className="font-bold text-slate-800">
+                    <p className="text-sm font-semibold text-slate-800 truncate">
                       {profile?.first_name
                         ? `${profile.first_name} ${profile.last_name || ""}`.trim()
                         : "Not provided"}
@@ -217,13 +318,13 @@ const Profile = () => {
 
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                    <FaUser size={15} />
+                    <FaUser size={14} />
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Username
                     </p>
-                    <p className="font-bold text-slate-800">
+                    <p className="text-sm font-mono font-semibold text-slate-800 truncate">
                       {profile?.username || "—"}
                     </p>
                   </div>
@@ -231,13 +332,13 @@ const Profile = () => {
 
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                    <FaEnvelope size={15} />
+                    <FaEnvelope size={14} />
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                      Email
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      Email Address
                     </p>
-                    <p className="font-bold text-slate-800 break-all">
+                    <p className="text-sm font-semibold text-slate-800 break-all">
                       {profile?.email || "—"}
                     </p>
                   </div>
@@ -245,15 +346,22 @@ const Profile = () => {
 
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <FaCalendarDays size={15} />
+                    <FaCalendarDays size={14} />
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Member Since
                     </p>
-                    <p className="font-bold text-slate-800">
+                    <p className="text-sm font-mono font-semibold text-slate-800">
                       {profile?.date_joined
-                        ? new Date(profile.date_joined).toLocaleDateString()
+                        ? new Date(profile.date_joined).toLocaleDateString(
+                            undefined,
+                            {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            }
+                          )
                         : "Active Learner"}
                     </p>
                   </div>
@@ -261,86 +369,70 @@ const Profile = () => {
               </div>
             </div>
 
-            {/* Statistics Cards Grid */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center">
-                <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
-                  <FaRoad size={20} />
+            {/* Recent Learning Activity */}
+            <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <FaClockRotateLeft className="text-blue-600" size={15} />
+                  <h2 className="text-base font-bold text-slate-900">
+                    Recent Learning Activity
+                  </h2>
                 </div>
-                <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  {profile?.roadmaps ?? 0}
-                </h4>
-                <p className="text-xs font-semibold text-slate-400 mt-1">
-                  Active Roadmaps
-                </p>
+                <button
+                  onClick={() => navigate("/roadmap")}
+                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Open Roadmap</span>
+                  <FaArrowRight size={10} />
+                </button>
               </div>
 
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-                  <FaBook size={20} />
-                </div>
-                <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  {profile?.completed_courses ?? 0}
-                </h4>
-                <p className="text-xs font-semibold text-slate-400 mt-1">
-                  Completed Tracks
-                </p>
-              </div>
+              {activity ? (
+                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/70 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60">
+                      <FaCircleCheck className="text-emerald-500" size={11} />
+                      Week {activity.week}
+                    </span>
+                    <span className="text-xs font-mono text-slate-400">
+                      {new Date(activity.completed_at).toLocaleDateString(
+                        undefined,
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        }
+                      )}
+                    </span>
+                  </div>
 
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center">
-                <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
-                  <FaClipboardCheck size={20} />
-                </div>
-                <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  {profile?.quiz_passed ?? 0}
-                </h4>
-                <p className="text-xs font-semibold text-slate-400 mt-1">
-                  Quizzes Passed
-                </p>
-              </div>
-
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center">
-                <div className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-3">
-                  <FaCertificate size={20} />
-                </div>
-                <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  {profile?.certificates ?? 0}
-                </h4>
-                <p className="text-xs font-semibold text-slate-400 mt-1">
-                  Certificates
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Activity Section */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs">
-            <h3 className="text-base font-extrabold text-slate-900 tracking-tight mb-4">
-              Recent Learning Activity
-            </h3>
-
-            {activity ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200/60 gap-3">
-                <div className="flex items-start sm:items-center gap-3 min-w-0">
-                  <span className="text-lg">🎯</span>
-                  <div className="min-w-0">
-                    <p className="font-bold text-slate-800 text-xs sm:text-sm truncate">
-                      Week {activity.week}: {activity.topic}
-                    </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                      {activity.topic}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1 break-words">
                       {activity.resource}
                     </p>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-slate-400 shrink-0">
-                  {new Date(activity.completed_at).toLocaleDateString()}
-                </span>
-              </div>
-            ) : (
-              <p className="text-xs sm:text-sm text-slate-400 py-2">
-                No recent module completions recorded yet.
-              </p>
-            )}
+              ) : (
+                <div className="py-10 px-4 text-center rounded-2xl bg-slate-50/70 border border-dashed border-slate-200">
+                  <p className="text-sm font-semibold text-slate-700">
+                    No recent module completions yet
+                  </p>
+                  <p className="text-xs text-slate-400 mt-1 mb-4">
+                    Complete a resource in your active roadmap to see your progress timeline here.
+                  </p>
+                  <button
+                    onClick={() => navigate("/roadmap")}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    <span>Resume Learning</span>
+                    <FaArrowRight size={10} />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>

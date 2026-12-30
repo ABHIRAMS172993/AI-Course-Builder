@@ -257,7 +257,7 @@ return (
 
           </div>
 
-          <div className={`px-5 py-3 rounded-xl font-bold ${
+          <div className={`px-5 py-3 rounded-xl font-bold font-mono tabular-nums ${
             timeLeft <= 60
               ? "bg-red-100 text-red-600 animate-pulse"
               : "bg-white shadow"
