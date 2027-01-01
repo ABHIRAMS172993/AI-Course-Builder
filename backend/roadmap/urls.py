@@ -16,7 +16,11 @@ from .views import (
     DeleteRoadmapView,
     CertificateView,
     DownloadCertificateView,
-    LatestCompletedRoadmapView
+    LatestCompletedRoadmapView,
+    VerifyCertificateView,
+    ToggleRoadmapShareView,
+    SharedRoadmapView,
+    CloneSharedRoadmapView,
 )
 
 urlpatterns = [
@@ -114,6 +118,30 @@ path(
     "latest-roadmap-time/",
     LatestCompletedRoadmapView.as_view(),
     name = "latest-roadmap"
-)
+),
+
+path(
+    "verify/<str:certificate_number>/",
+    VerifyCertificateView.as_view(),
+    name="verify-certificate",
+),
+
+path(
+    "my-roadmaps/<int:roadmap_id>/share/",
+    ToggleRoadmapShareView.as_view(),
+    name="toggle-roadmap-share",
+),
+
+path(
+    "shared/<str:share_token>/",
+    SharedRoadmapView.as_view(),
+    name="shared-roadmap",
+),
+
+path(
+    "shared/<str:share_token>/clone/",
+    CloneSharedRoadmapView.as_view(),
+    name="clone-shared-roadmap",
+),
 
 ]

@@ -217,6 +217,15 @@ class Roadmap(models.Model):
         blank=True
     )
 
+    is_public = models.BooleanField(default=False)
+
+    share_token = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

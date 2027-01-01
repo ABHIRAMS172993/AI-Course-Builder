@@ -54,7 +54,7 @@ const Sidebar = ({ logout: propLogout }) => {
           name: "Preferences",
           icon: FaSlidersH,
           path: "/preferences",
-          badge: "AI Setup",
+
         },
         {
           name: "Current Roadmap",

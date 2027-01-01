@@ -2,7 +2,7 @@ from django.db.models import Max, Q , Avg
 import uuid
 
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -40,6 +40,9 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import landscape, A4
 from reportlab.lib.utils import ImageReader
 from reportlab.lib.colors import HexColor
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics import renderPDF
 
 
 
@@ -288,6 +291,10 @@ class MyRoadmapsView(APIView):
 
                 "completed": weeks.filter(completed=False).count() == 0,
 
+                "is_public": roadmap.is_public,
+
+                "share_token": roadmap.share_token,
+
             })
 
         return Response(response)
@@ -337,6 +344,8 @@ class RoadmapDetailView(APIView):
             "goal": roadmap.career_goal,
             "course": roadmap.course.title if roadmap.course else None,
             "created_at": roadmap.created_at,
+            "is_public": roadmap.is_public,
+            "share_token": roadmap.share_token,
             "weeks": LearningRoadmapSerializer(weeks, many=True).data
 
         })
@@ -811,6 +820,39 @@ class DownloadCertificateView(APIView):
             certificate.certificate_number
 
         )
+
+        # ====================================================
+        # VERIFICATION QR CODE
+        # ====================================================
+
+        origin = (
+            request.GET.get("origin")
+            or request.headers.get("Origin")
+            or "http://localhost:5173"
+        ).rstrip("/")
+
+        verify_url = f"{origin}/verify/{certificate.certificate_number}"
+
+        qr_widget = qr.QrCodeWidget(verify_url)
+        bounds = qr_widget.getBounds()
+        qr_width = bounds[2] - bounds[0]
+        qr_height = bounds[3] - bounds[1]
+        qr_size = 72
+
+        drawing = Drawing(
+            qr_size,
+            qr_size,
+            transform=[qr_size / qr_width, 0, 0, qr_size / qr_height, 0, 0]
+        )
+        drawing.add(qr_widget)
+
+        qr_x = width - 135
+        qr_y = 58
+        renderPDF.draw(drawing, pdf, qr_x, qr_y)
+
+        pdf.setFillColor(HexColor("#163B63"))
+        pdf.setFont("Helvetica-Bold", 6.5)
+        pdf.drawCentredString(qr_x + qr_size / 2, qr_y - 9, "Scan to Verify")
 
         pdf.save()
 
@@ -1551,3 +1593,202 @@ class LatestCompletedRoadmapView(APIView):
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+
+class VerifyCertificateView(APIView):
+    """
+    Public endpoint (no authentication required) to verify the authenticity
+    of a certificate by its unique certificate_number.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, certificate_number):
+        try:
+            certificate = Certificate.objects.select_related("user", "course_name").get(
+                certificate_number=certificate_number
+            )
+        except Certificate.DoesNotExist:
+            return Response(
+                {
+                    "verified": False,
+                    "error": "Certificate not found or invalid verification ID.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        learner_name = certificate.user.get_full_name() or certificate.user.username
+
+        return Response(
+            {
+                "verified": True,
+                "certificate_number": certificate.certificate_number,
+                "learner_name": learner_name,
+                "username": certificate.user.username,
+                "career_goal": certificate.career_goal,
+                "course_name": (
+                    certificate.course_name.title
+                    if certificate.course_name
+                    else "Custom Roadmap"
+                ),
+                "average_quiz_percentage": certificate.average_quiz_percentage,
+                "issued_at": certificate.issued_at,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ToggleRoadmapShareView(APIView):
+    """
+    Toggles public sharing on a user's roadmap and generates a unique
+    share_token if one does not exist yet.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, roadmap_id):
+        try:
+            roadmap = Roadmap.objects.get(
+                user=request.user,
+                roadmap_id=roadmap_id
+            )
+        except Roadmap.DoesNotExist:
+            return Response(
+                {"error": "Roadmap not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if "is_public" in request.data:
+            roadmap.is_public = bool(request.data["is_public"])
+        else:
+            roadmap.is_public = not roadmap.is_public
+
+        if not roadmap.share_token:
+            roadmap.share_token = str(uuid.uuid4())
+
+        roadmap.save(update_fields=["is_public", "share_token"])
+
+        return Response(
+            {
+                "roadmap_id": roadmap.roadmap_id,
+                "is_public": roadmap.is_public,
+                "share_token": roadmap.share_token,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class SharedRoadmapView(APIView):
+    """
+    Public read-only view for a shared roadmap via its share_token.
+    Accessible without authentication.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, share_token):
+        try:
+            roadmap = Roadmap.objects.select_related("user", "course").get(
+                share_token=share_token,
+                is_public=True,
+            )
+        except Roadmap.DoesNotExist:
+            return Response(
+                {"error": "Shared roadmap not found or sharing has been disabled."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        weeks = LearningRoadmap.objects.filter(
+            user=roadmap.user,
+            roadmap_id=roadmap.roadmap_id,
+        ).order_by("week")
+
+        author_name = roadmap.user.get_full_name() or roadmap.user.username
+
+        return Response(
+            {
+                "share_token": roadmap.share_token,
+                "goal": roadmap.career_goal,
+                "course": roadmap.course.title if roadmap.course else None,
+                "author": author_name,
+                "created_at": roadmap.created_at,
+                "weeks": LearningRoadmapSerializer(weeks, many=True).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class CloneSharedRoadmapView(APIView):
+    """
+    Clones a public shared roadmap into the authenticated user's own
+    account as a fresh, uncompleted roadmap.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, share_token):
+        try:
+            source_roadmap = Roadmap.objects.select_related("course").get(
+                share_token=share_token,
+                is_public=True,
+            )
+        except Roadmap.DoesNotExist:
+            return Response(
+                {"error": "Shared roadmap not found or sharing has been disabled."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        source_weeks = LearningRoadmap.objects.filter(
+            user=source_roadmap.user,
+            roadmap_id=source_roadmap.roadmap_id,
+        ).order_by("week")
+
+        if not source_weeks.exists():
+            return Response(
+                {"error": "Source roadmap has no modules to clone."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        max_roadmap = (
+            Roadmap.objects.filter(user=request.user).aggregate(
+                Max("roadmap_id")
+            )["roadmap_id__max"]
+            or 0
+        )
+        max_learning = (
+            LearningRoadmap.objects.filter(user=request.user).aggregate(
+                Max("roadmap_id")
+            )["roadmap_id__max"]
+            or 0
+        )
+        new_roadmap_id = max(max_roadmap, max_learning) + 1
+
+        Roadmap.objects.create(
+            user=request.user,
+            roadmap_id=new_roadmap_id,
+            career_goal=source_roadmap.career_goal,
+            course=source_roadmap.course,
+            is_public=False,
+        )
+
+        new_weeks = [
+            LearningRoadmap(
+                user=request.user,
+                roadmap_id=new_roadmap_id,
+                week=w.week,
+                topic=w.topic,
+                hours=w.hours,
+                career_goal=w.career_goal,
+                completed=False,
+            )
+            for w in source_weeks
+        ]
+        LearningRoadmap.objects.bulk_create(new_weeks)
+
+        return Response(
+            {
+                "message": "Roadmap cloned to your account.",
+                "roadmap_id": new_roadmap_id,
+            },
+            status=status.HTTP_201_CREATED,
+        )

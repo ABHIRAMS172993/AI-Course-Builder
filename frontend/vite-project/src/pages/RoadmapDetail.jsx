@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import Sidebar from "../components/Sidebar";
 
 const RoadmapDetail = () => {
-  const API = import.meta.env.VITE_API_URL;
+  const API = import.meta.env.VITE_API_URL || "/api";
   const { roadmap_id } = useParams();
+  const navigate = useNavigate();
 
   const [roadmap, setRoadmap] = useState(null);
   const [weeks, setWeeks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     const loadRoadmap = async () => {
@@ -55,7 +57,9 @@ const RoadmapDetail = () => {
       const token = localStorage.getItem("access");
 
       const response = await axios.get(
-        `${API}/roadmap/certificate/download/${id}/`,
+        `${API}/roadmap/certificate/download/${id}/?origin=${encodeURIComponent(
+          window.location.origin
+        )}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -107,6 +111,32 @@ const RoadmapDetail = () => {
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
                       Roadmap ID: {roadmap_id}
                     </p>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const token = localStorage.getItem("access");
+                          const res = await axios.post(
+                            `${API}/roadmap/my-roadmaps/${roadmap_id}/share/`,
+                            { is_public: true },
+                            {
+                              headers: {
+                                Authorization: `Bearer ${token}`,
+                              },
+                            }
+                          );
+                          const url = `${window.location.origin}/shared/roadmap/${res.data.share_token}`;
+                          await navigator.clipboard?.writeText(url);
+                          setShareCopied(true);
+                          setTimeout(() => setShareCopied(false), 2500);
+                        } catch (err) {
+                          console.error(err);
+                        }
+                      }}
+                      className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                    >
+                      {shareCopied ? "Share Link Copied!" : "Share Read-Only Link"}
+                    </button>
                   </div>
 
                   <div className="flex items-center md:flex-col justify-between md:justify-center border-t md:border-t-0 pt-4 md:pt-0 border-gray-100">

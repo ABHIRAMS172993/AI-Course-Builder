@@ -5,11 +5,12 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 
 const MyRoadmaps = () => {
-  const API = import.meta.env.VITE_API_URL;
+  const API = import.meta.env.VITE_API_URL || "/api";
   const navigate = useNavigate();
 
   const [roadmaps, setRoadmaps] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(null);
 
    const logout = () => {
     localStorage.clear();
@@ -54,6 +55,30 @@ const MyRoadmaps = () => {
       loadRoadmaps();
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const shareRoadmap = async (id) => {
+    try {
+      const token = localStorage.getItem("access");
+      const res = await axios.post(
+        `${API}/roadmap/my-roadmaps/${id}/share/`,
+        { is_public: true },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const shareUrl = `${window.location.origin}/shared/roadmap/${res.data.share_token}`;
+      await navigator.clipboard?.writeText(shareUrl);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2500);
+      loadRoadmaps();
+    } catch (err) {
+      console.error("Failed to share roadmap:", err);
+      alert("Could not generate share link.");
     }
   };
 
@@ -169,6 +194,13 @@ const MyRoadmaps = () => {
                     className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer text-center"
                   >
                     Open
+                  </button>
+
+                  <button
+                    onClick={() => shareRoadmap(roadmap.roadmap_id)}
+                    className="px-3 sm:px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer"
+                  >
+                    {copiedId === roadmap.roadmap_id ? "Copied!" : "Share"}
                   </button>
 
                   <button

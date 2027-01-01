@@ -18,6 +18,8 @@ import CertificatesAll from "./pages/CertificatesAll"
 // import Settings from "./pages/Settings";
 import ProtectedRoute from "./components/ProtectedRoute";
 import QuizResult from "./pages/QuizResult";
+import VerifyCertificate from "./pages/VerifyCertificate";
+import SharedRoadmap from "./pages/SharedRoadmap";
 
 
 function App() {
@@ -28,6 +30,10 @@ function App() {
       <Route path="/login" element={<Login />} />
 
       <Route path="/register" element={<Register />} />
+
+      <Route path="/verify/:id" element={<VerifyCertificate />} />
+
+      <Route path="/shared/roadmap/:token" element={<SharedRoadmap />} />
 
       <Route
         path="/dashboard"

@@ -4,11 +4,12 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const CertificatesAll = () => {
-  const API = import.meta.env.VITE_API_URL;
+  const API = import.meta.env.VITE_API_URL || "/api";
   const navigate = useNavigate();
 
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(null);
 
   useEffect(() => {
     loadCertificates();
@@ -38,7 +39,9 @@ const CertificatesAll = () => {
       const token = localStorage.getItem("access");
 
       const response = await axios.get(
-        `${API}/roadmap/certificate/download/${roadmapId}/`,
+        `${API}/roadmap/certificate/download/${roadmapId}/?origin=${encodeURIComponent(
+          window.location.origin
+        )}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -155,8 +158,8 @@ const CertificatesAll = () => {
                     </div>
                   </div>
 
-                  {/* Download Button */}
-                  <div className="mt-6 pt-4 border-t border-slate-100">
+                  {/* Download & Verify Actions */}
+                  <div className="mt-6 pt-4 border-t border-slate-100 space-y-2.5">
                     <button
                       onClick={() => downloadCertificate(certificate.roadmap_id)}
                       className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer shadow-xs active:scale-[0.99]"
@@ -176,6 +179,33 @@ const CertificatesAll = () => {
                       </svg>
                       Download Certificate
                     </button>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const url = `${window.location.origin}/verify/${certificate.certificate_number}`;
+                          navigator.clipboard?.writeText(url);
+                          setCopiedId(certificate.certificate_number);
+                          setTimeout(() => setCopiedId(null), 2000);
+                        }}
+                        className="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium text-xs transition-colors cursor-pointer"
+                      >
+                        {copiedId === certificate.certificate_number
+                          ? "Verify Link Copied!"
+                          : "Copy Verify Link"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(`/verify/${certificate.certificate_number}`)
+                        }
+                        className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-colors cursor-pointer"
+                      >
+                        Verify
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
