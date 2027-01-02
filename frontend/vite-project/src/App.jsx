@@ -20,6 +20,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import QuizResult from "./pages/QuizResult";
 import VerifyCertificate from "./pages/VerifyCertificate";
 import SharedRoadmap from "./pages/SharedRoadmap";
+import Chat from "./pages/Chat";
 
 
 function App() {
@@ -128,6 +129,15 @@ function App() {
           <CertificatesAll />
         </ProtectedRoute>
     }
+    />
+
+    <Route
+      path="/chat"
+      element={
+        <ProtectedRoute>
+          <Chat />
+        </ProtectedRoute>
+      }
     />
 
       {/* <Route

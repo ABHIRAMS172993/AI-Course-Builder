@@ -12,6 +12,7 @@ import {
   FaBars,
   FaTimes,
   FaAward,
+  FaComments,
 } from "react-icons/fa";
 
 const Sidebar = ({ logout: propLogout }) => {
@@ -65,6 +66,11 @@ const Sidebar = ({ logout: propLogout }) => {
           name: "My Roadmaps",
           icon: FaBook,
           path: "/myroadmaps",
+        },
+        {
+          name: "Study Chat",
+          icon: FaComments,
+          path: "/chat",
         },
       ],
     },
